@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScholarMark - Marksheet Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9.5 12 5l9 4.5-9 4.5-9-4.5Z"/><path d="M7 11.5v4.2c2.8 2 7.2 2 10 0v-4.2M21 10v6"/></svg></div>
+      <div class="brand-name">Bansal Group<span> INDORE </span></div>
+    </div>
+    <nav class="nav-actions" aria-label="Main navigation">
+      <button class="nav-btn active" id="studentTab">Student Portal</button>
+      <button class="nav-btn" id="adminTab">Admin Panel</button>
+    </nav>
+  </header>
+  <main class="page">
+    <section class="student-panel" id="studentPanel">
+      <div class="hero">
+        <div><h1>View Result</h1></div>
+        <div class="live-pill"><span class="live-dot"></span><span id="recordCount">0 records available</span></div>
+      </div>
+      <div class="notice-bar" id="noticeBar" aria-label="College notice" hidden>
+        <span class="notice-label">NOTICE</span>
+        <time class="notice-date" id="noticeDate"></time>
+        <div class="notice-track"><span class="notice-text" id="studentNotice"></span></div>
+      </div>
+      <div class="search-card">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <input class="search-input" id="searchInput" placeholder="Enter student roll number..." autocomplete="off">
+        </div>
+        <button class="primary-btn" id="searchBtn">Search Record</button>
+      </div>
+      <article class="result-card" id="resultCard">
+        <div class="student-header">
+          <div class="college-name" style="grid-column:1/-1" id="collegeName">Government College</div>
+          <div class="avatar" id="avatar">S</div>
+          <div><h2 class="student-name" id="studentName"></h2><div class="student-meta"><span id="rollNo"></span><span id="studentClass"></span><span id="studentSemester"></span><span id="academicYear"></span></div></div>
+          <div class="status" id="resultStatus">Marksheet</div>
+        </div>
+        <div class="marksheet-body">
+          <div class="print-actions"><button class="print-btn" id="printBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg>Print Marksheet</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Subject</th><th>Marks Obtained</th><th>Maximum Marks</th><th>Grade</th></tr></thead><tbody id="marksTable"></tbody></table></div>
+          <div class="result-footer">
+            <div class="summary-grid">
+              <div class="summary-item"><div class="summary-label">Total Marks</div><div class="summary-value" id="totalMarks">-</div></div>
+              <div class="summary-item"><div class="summary-label">Percentage</div><div class="summary-value" id="percentage">-</div></div>
+              <div class="summary-item"><div class="summary-label">Overall Grade</div><div class="summary-value" id="overallGrade">-</div></div>
+              <div class="summary-item"><div class="summary-label">Result</div><div class="summary-value" id="result">-</div></div>
+            </div>
+          </div>
+          <div class="signature-section" aria-label="Required signatures">
+            <div class="signature-item"><span class="signature-line"></span><strong>Class Coordinator</strong></div>
+            <div class="signature-item"><span class="signature-line"></span><strong>HOD</strong></div>
+            <div class="signature-item"><span class="signature-line"></span><strong>Director</strong></div>
+          </div>
+          <p class="signature-notice"><strong>Notice:</strong> This marksheet is valid only after it is signed by the Class Coordinator, HOD, and Director.</p>
+        </div>
+      </article>
+    </section>
+    <section class="admin-panel" id="adminPanel">
+      <div class="hero"><div><p class="eyebrow">Data Management</p><h1>Upload student records</h1><p class="hero-sub">Import an Excel file to update the marksheet database</p></div></div>
+      <div class="panel admin-login-panel" id="adminLoginPanel">
+        <h2>Admin login</h2>
+        <p class="panel-intro">Enter the admin password to upload marksheets or update college settings.</p>
+        <form id="adminLoginForm">
+          <label class="login-label" for="adminPassword">Admin password</label>
+          <div class="login-controls">
+            <input class="college-input" id="adminPassword" type="password" autocomplete="current-password" required>
+            <button class="primary-btn" id="loginBtn" type="submit">Sign in</button>
+          </div>
+          <p class="login-error" id="loginError" role="alert" hidden></p>
+        </form>
+      </div>
+      <div id="adminContent" hidden>
+        <div class="admin-toolbar"><span>Admin session active</span><button class="secondary-btn" id="logoutBtn" type="button">Sign out</button></div>
+        <div class="upload-grid">
+          <div class="panel">
+            <h2>Excel data upload</h2><p class="panel-intro">Supported formats: .xlsx and .xls</p>
+            <div class="dropzone" id="dropzone">
+              <div>
+                <div class="upload-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0L8 8m4-4 4 4"/><path d="M5 14v5h14v-5"/></svg></div>
+                <h3>Drop Excel file here</h3><p>or choose a file from your computer</p>
+                <button class="secondary-btn" id="chooseBtn" type="button">Choose Excel File</button>
+                <input type="file" id="fileInput" accept=".xlsx,.xls" hidden>
+              </div>
+            </div>
+          </div>
+          <aside class="panel">
+            <h2>Required columns</h2><p class="panel-intro">Use these exact column names</p>
+            <div class="college-setting">
+              <label for="collegeInput">College Name</label>
+              <input class="college-input" id="collegeInput" value="Government College" placeholder="Enter college name">
+            </div>
+            <div class="notice-editor">
+              <label for="noticeInput">Student Notice</label>
+              <textarea class="notice-input" id="noticeInput" maxlength="500" placeholder="Type a notice for students..."></textarea>
+              <div class="notice-actions">
+                <button class="primary-btn" id="sendNoticeBtn" type="button">Send Notice</button>
+                <button class="secondary-btn" id="clearNoticeBtn" type="button">Clear</button>
+              </div>
+            </div>
+            <div class="info-row"><span>Format</span><strong>Use the provided marksheet template</strong></div>
+            <div class="info-row"><span>Student Columns</span><strong>Name, Roll No</strong></div>
+            <div class="info-row"><span>Subject Columns</span><strong>Hindi, English, Maths</strong></div>
+            <div class="info-row"><span>Worksheet Title</span><strong>Government College - Student Marksheet</strong></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div class="toast" id="toast"></div>
+  <script src="script.js" defer></script>
+</body>
+</html>

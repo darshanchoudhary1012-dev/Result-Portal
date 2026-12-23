@@ -1,0 +1,88 @@
+{
+  "records": [
+    {
+      "name": "Aarav Sharma",
+      "roll": "101",
+      "className": "10th A",
+      "semester": "1st",
+      "year": "2026-27",
+      "college": "Government College",
+      "subjects": [
+        {
+          "name": "Hindi",
+          "marks": 85
+        },
+        {
+          "name": "English",
+          "marks": 88
+        },
+        {
+          "name": "Maths",
+          "marks": 92
+        }
+      ],
+      "total": 265,
+      "maxMarks": 300,
+      "percentage": "88.33",
+      "grade": "A",
+      "result": "PASS"
+    },
+    {
+      "name": "Priya Verma",
+      "roll": "102",
+      "className": "10th A",
+      "semester": "1st",
+      "year": "2026-27",
+      "college": "Government College",
+      "subjects": [
+        {
+          "name": "Hindi",
+          "marks": 91
+        },
+        {
+          "name": "English",
+          "marks": 89
+        },
+        {
+          "name": "Maths",
+          "marks": 94
+        }
+      ],
+      "total": 274,
+      "maxMarks": 300,
+      "percentage": "91.33",
+      "grade": "A",
+      "result": "PASS"
+    },
+    {
+      "name": "Rohan Patel",
+      "roll": "103",
+      "className": "10th A",
+      "semester": "1st",
+      "year": "2026-27",
+      "college": "Government College",
+      "subjects": [
+        {
+          "name": "Hindi",
+          "marks": 78
+        },
+        {
+          "name": "English",
+          "marks": 76
+        },
+        {
+          "name": "Maths",
+          "marks": 81
+        }
+      ],
+      "total": 235,
+      "maxMarks": 300,
+      "percentage": "78.33",
+      "grade": "A",
+      "result": "PASS"
+    }
+  ],
+  "collegeName": "Sushila Devi Bansal College of Technology INDORE",
+  "notice": "",
+  "noticeDate": ""
+}
