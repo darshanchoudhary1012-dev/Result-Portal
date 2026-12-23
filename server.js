@@ -8,6 +8,7 @@ const dataPath = path.join(root, "records.json");
 const port = Number(process.env.PORT) || 3000;
 const maxBodyBytes = 5 * 1024 * 1024;
 const sessionDurationMs = 8 * 60 * 60 * 1000;
+const defaultCollegeName = "Sushila Devi Bansal College of Technology Indore";
 const adminPassword = process.env.ADMIN_PASSWORD;
 if (!adminPassword || adminPassword.length < 8) {
   console.error("Set ADMIN_PASSWORD to a password with at least 8 characters before starting the server.");
@@ -63,11 +64,18 @@ function sameOrigin(request) {
 
 async function readData() {
   try {
-    return JSON.parse(await fs.readFile(dataPath, "utf8"));
+    const data = JSON.parse(await fs.readFile(dataPath, "utf8"));
+    data.collegeName = normalizeCollegeName(data.collegeName);
+    return data;
   } catch (error) {
-    if (error.code === "ENOENT") return { records: [], collegeName: "Government College", notice: "", noticeDate: "" };
+    if (error.code === "ENOENT") return { records: [], collegeName: defaultCollegeName, notice: "", noticeDate: "" };
     throw error;
   }
+}
+
+function normalizeCollegeName(value) {
+  const name = typeof value === "string" ? value.trim() : "";
+  return !name || name.toLowerCase() === "government college" ? defaultCollegeName : name;
 }
 
 function currentDate() {
@@ -212,7 +220,7 @@ const server = http.createServer(async (request, response) => {
       const noticeChanged = data.noticeUpdated === true || nextNotice !== (currentData.notice || "");
       const savedData = {
         records: data.records,
-        collegeName: data.collegeName.trim() || "Government College",
+        collegeName: normalizeCollegeName(data.collegeName),
         notice: nextNotice,
         noticeDate: nextNotice ? (noticeChanged ? currentDate() : currentData.noticeDate || currentDate()) : ""
       };

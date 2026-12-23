@@ -1,5 +1,6 @@
 let records=[];
-let collegeName="Government College";
+const DEFAULT_COLLEGE_NAME="Sushila Devi Bansal College of Technology Indore";
+let collegeName=DEFAULT_COLLEGE_NAME;
 let notice="";
     const studentTab=document.getElementById("studentTab"),adminTab=document.getElementById("adminTab");
     const studentPanel=document.getElementById("studentPanel"),adminPanel=document.getElementById("adminPanel");
@@ -9,9 +10,9 @@ let notice="";
     const adminLoginPanel=document.getElementById("adminLoginPanel"),adminContent=document.getElementById("adminContent");
     const adminLoginForm=document.getElementById("adminLoginForm"),adminPassword=document.getElementById("adminPassword");
     collegeInput.value=collegeName;
-    collegeInput.addEventListener("input",()=>{document.getElementById("collegeName").textContent=collegeInput.value.trim()||"Government College"});
+    collegeInput.addEventListener("input",()=>{document.getElementById("collegeName").textContent=normalizeCollegeName(collegeInput.value)});
     collegeInput.addEventListener("change",async()=>{
-      collegeName=collegeInput.value.trim()||"Government College";
+      collegeName=normalizeCollegeName(collegeInput.value);
       collegeInput.value=collegeName;
       try{await saveData(records,collegeName);showToast("College name saved")}
       catch(error){showToast(error.message)}
@@ -52,7 +53,7 @@ let notice="";
         const{response,data}=await apiRequest("/api/data");
         if(!response.ok)throw new Error(data.error||"Could not load records");
         records=data.records;
-        collegeName=data.collegeName||"Government College";
+        collegeName=normalizeCollegeName(data.collegeName);
         collegeInput.value=collegeName;
         document.getElementById("collegeName").textContent=collegeName;
         renderNotice(data.notice||"",data.noticeDate||"");
@@ -108,6 +109,10 @@ let notice="";
     function switchTab(tab){const isAdmin=tab==="admin";document.body.classList.toggle("admin-view",isAdmin);studentTab.classList.toggle("active",!isAdmin);adminTab.classList.toggle("active",isAdmin);studentPanel.classList.toggle("hidden",isAdmin);adminPanel.classList.toggle("visible",isAdmin);if(isAdmin)refreshAdminSession()}
     studentTab.addEventListener("click",()=>switchTab("student"));adminTab.addEventListener("click",()=>switchTab("admin"));
     function normalize(value){return String(value??"").trim()}
+    function normalizeCollegeName(value){
+      const name=normalize(value);
+      return !name||name.toLowerCase()==="government college"?DEFAULT_COLLEGE_NAME:name;
+    }
     function parseMarksheetWorksheet(rows){
       if(!Array.isArray(rows)||!rows.length)return [];
       let college="";
@@ -118,7 +123,7 @@ let notice="";
         const values=(row||[]).map(normalize);
         const title=values.find(value=>/Student Marksheet/i.test(value));
         if(title){
-          college=title.replace(/\s*-\s*Student Marksheet\s*$/i,"").trim();
+          college=normalizeCollegeName(title.replace(/\s*-\s*Student Marksheet\s*$/i,"").trim());
         }
         const classIndex=values.findIndex(value=>/^Class$/i.test(value));
         if(classIndex>=0)className=normalize(values[classIndex+1]);
@@ -200,7 +205,7 @@ let notice="";
         const percentage=Number(row.Percentage)||((fallbackMax&&total)?total/fallbackMax*100:0);
         const grade=normalize(row.Grade)||(percentage>=75?"A":percentage>=60?"B":percentage>=45?"C":"D");
         const result=normalize(row.Result)||(percentage>=33?"PASS":"FAIL");
-        return{name,roll,className:normalize(row.Class||row.class),year:normalize(row.Year||row.year),college:normalize(row.College||row["College Name"]),subjects,total:Number(row.Total)||total,maxMarks:fallbackMax,percentage:percentage.toFixed(2),grade,result};
+        return{name,roll,className:normalize(row.Class||row.class),year:normalize(row.Year||row.year),college:normalizeCollegeName(row.College||row["College Name"]),subjects,total:Number(row.Total)||total,maxMarks:fallbackMax,percentage:percentage.toFixed(2),grade,result};
       }).filter(Boolean);
     }
     function searchStudent(){
@@ -209,7 +214,7 @@ let notice="";
       if(!records.length){showToast("No records uploaded yet. Ask the admin to upload the Excel file.");resultCard.classList.remove("visible");return}
       const match=records.find(record=>normalize(record.roll).toLowerCase()===query);
       if(!match){showToast("Record not found. Please check the roll number.");resultCard.classList.remove("visible");return}
-      document.getElementById("collegeName").textContent=match.college||collegeName;
+      document.getElementById("collegeName").textContent=normalizeCollegeName(match.college||collegeName);
       document.getElementById("avatar").textContent=match.name?match.name.charAt(0).toUpperCase(): "?";
       document.getElementById("studentName").textContent=match.name||"Student";
       document.getElementById("rollNo").textContent=`Roll No: ${match.roll||"-"}`;
