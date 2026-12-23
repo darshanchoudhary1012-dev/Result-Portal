@@ -46,7 +46,6 @@ let notice="";
       collegeName=data.collegeName;
       renderNotice(data.notice||"",data.noticeDate||"");
       collegeInput.value=collegeName;
-      updateRecordCount();
     }
     async function loadData(){
       try{
@@ -57,10 +56,8 @@ let notice="";
         collegeInput.value=collegeName;
         document.getElementById("collegeName").textContent=collegeName;
         renderNotice(data.notice||"",data.noticeDate||"");
-        updateRecordCount();
       }catch(error){showToast(error.message||"Could not connect to backend server")}
     }
-    function updateRecordCount(){document.getElementById("recordCount").textContent=`${records.length} ${records.length===1?"record":"records"} available`}
     function setAdminAuthenticated(authenticated){
       adminLoginPanel.hidden=authenticated;
       adminContent.hidden=!authenticated;
